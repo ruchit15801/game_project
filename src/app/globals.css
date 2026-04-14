@@ -1,0 +1,787 @@
+/* @import url('https://fonts.googleapis.com/css2?family=Dosis:wght@200..800&family=Nunito:ital,wght@0,200..1000;1,200..1000&display=swap'); */
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --primary: #020C17;
+  --foreground: #171717;
+
+  --color-primary:'#020C17';
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+@font-face {
+  font-display: swap;
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../../public/fonts/nunito-v31-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+
+/* dosis-regular - latin */
+@font-face {
+  font-display: swap; /* Check https://developer.mozilla.org/en-US/docs/Web/CSS/@font-face/font-display for other options. */
+  font-family: 'Dosis';
+  font-style: normal;
+  font-weight: 400;
+  src: url('../../public/fonts/dosis-v33-latin-regular.woff2') format('woff2'); /* Chrome 36+, Opera 23+, Firefox 39+, Safari 12+, iOS 10+ */
+}
+body {
+  /* background: var(--background); */
+  background: #020C17;
+  color: var(--foreground);
+  font-family:  "Dosis", sans-serif;
+}
+.modal-open header { display: none !important; }
+.modal-open footer, .modal-open .Footer { display: none !important; }
+.modal-open { overscroll-behavior: none; }
+/* During gameplay modal, aggressively suppress auto-inserted ad layers to avoid input blockage */
+.modal-open ins.adsbygoogle,
+.modal-open .adsbygoogle,
+.modal-open [id^="aswift_"],
+.modal-open [id*="google_ads"],
+.modal-open iframe[src*="ads"],
+.modal-open iframe[src*="doubleclick"],
+.modal-open iframe[src*="googlesyndication"],
+.modal-open div[style*="z-index: 2147483647"],
+.modal-open body > ins[style*="position: fixed"],
+.modal-open body > div[style*="position: fixed"][style*="ads"],
+.modal-open body > div[id*="ads"],
+.modal-open body > div[class*="ads"] {
+  display: none !important;
+}
+
+/* Ensure gameplay surface captures gestures on mobile */
+.modal-open iframe { 
+  touch-action: auto !important; 
+  -ms-touch-action: auto !important;
+  pointer-events: auto !important;
+}
+
+/* Smooth gameplay optimizations */
+.smooth-game-iframe {
+  /* Hardware acceleration */
+  transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  
+  /* Performance optimizations */
+  image-rendering: optimizeSpeed;
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  /* Prevent layout shifts */
+  contain: layout style paint;
+  isolation: isolate;
+  
+  /* Smooth rendering */
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: none;
+  
+  /* Prevent unwanted interactions */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  
+  /* Optimize compositing */
+  position: relative;
+  z-index: 10;
+}
+
+/* Landscape emulation for devices/browsers that can't lock orientation (e.g., iOS Safari) */
+.emulate-landscape {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+  width: 100vh; /* swap to fill viewport */
+  height: 100vw;
+  overflow: hidden;
+}
+.emulate-landscape > iframe {
+  width: 100vh !important;
+  height: 100vw !important;
+}
+
+/* Auto-rotate iframe for landscape games on portrait mobile devices */
+@media (max-width: 768px) and (orientation: portrait) {
+  .landscape-rotate {
+    transform: rotate(90deg) !important;
+    transform-origin: center center !important;
+    width: 100vh !important;
+    height: 100vw !important;
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    margin-top: -50vw !important;
+    margin-left: -50vh !important;
+    transition: transform 0.3s ease !important;
+    /* Ensure smooth rotation */
+    -webkit-transform: rotate(90deg) !important;
+    -webkit-transform-origin: center center !important;
+  }
+  
+  /* Ensure parent container allows rotation */
+  .game-modal-container .landscape-rotate {
+    overflow: hidden !important;
+  }
+}
+
+/* When device is already in landscape, don't rotate */
+@media (max-width: 768px) and (orientation: landscape) {
+  .landscape-rotate {
+    transform: rotate(0deg) !important;
+    -webkit-transform: rotate(0deg) !important;
+    width: 100% !important;
+    height: 100% !important;
+    top: 0 !important;
+    left: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+/* Mobile game error handling and fallbacks */
+@media (max-width: 768px) {
+  .modal-open iframe {
+    /* Force hardware acceleration for smoother mobile performance */
+    transform: translateZ(0) !important;
+    -webkit-transform: translateZ(0) !important;
+    will-change: transform !important;
+    /* CRITICAL: Allow all touch actions for games - must be 'auto' not 'manipulation' */
+    touch-action: auto !important;
+    -ms-touch-action: auto !important;
+    -webkit-touch-callout: none !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    /* Prevent text selection and context menus */
+    -webkit-tap-highlight-color: transparent !important;
+    /* Optimize rendering */
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    /* Smooth scrolling */
+    -webkit-overflow-scrolling: touch !important;
+    /* Ensure pointer events work */
+    pointer-events: auto !important;
+  }
+  
+  /* Prevent zoom on double-tap for mobile games - but allow game touch gestures */
+  .modal-open {
+    overscroll-behavior: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    /* Don't restrict touch-action on modal, let iframe handle it */
+  }
+  
+  /* Mobile game container optimizations */
+  .modal-open .game-modal-container {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 9999 !important;
+    overflow: hidden !important;
+  }
+  
+  /* Prevent pull-to-refresh on mobile */
+  .modal-open body {
+    overscroll-behavior-y: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    position: fixed !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+  
+  /* Mobile-specific iframe optimizations */
+  .mobile-game-iframe {
+    /* Enhanced performance for mobile */
+    transform: translate3d(0, 0, 0) !important;
+    -webkit-transform: translate3d(0, 0, 0) !important;
+    /* Prevent any browser UI interference */
+    border: none !important;
+    outline: none !important;
+    /* CRITICAL: Allow all touch actions for games */
+    touch-action: auto !important;
+    -webkit-touch-callout: none !important;
+    pointer-events: auto !important;
+    /* Hardware acceleration */
+    will-change: transform !important;
+    backface-visibility: hidden !important;
+    -webkit-backface-visibility: hidden !important;
+    /* Additional mobile performance */
+    image-rendering: optimizeSpeed !important;
+    text-rendering: optimizeSpeed !important;
+    contain: layout style paint !important;
+    isolation: isolate !important;
+    /* Prevent zoom and selection */
+    -webkit-tap-highlight-color: transparent !important;
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    /* Smooth scrolling */
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: none !important;
+    /* Smooth game rendering */
+    -webkit-font-smoothing: antialiased !important;
+    -moz-osx-font-smoothing: grayscale !important;
+    /* Optimize compositing */
+    position: relative !important;
+    z-index: 10 !important;
+  }
+  
+  /* Landscape rotation for games that need it */
+  .landscape-rotate {
+    transition: transform 0.3s ease !important;
+  }
+  
+  /* CRITICAL: Ensure all interactive elements in game modal are touchable on mobile */
+  .modal-open * {
+    -webkit-tap-highlight-color: rgba(220, 248, 54, 0.3) !important;
+    -webkit-touch-callout: auto !important;
+    -webkit-user-select: auto !important;
+    user-select: auto !important;
+    pointer-events: auto !important;
+  }
+  
+  /* CRITICAL: Specifically target buttons and clickable elements - especially SKIP button */
+  .modal-open button,
+  .modal-open [role="button"],
+  .modal-open a,
+  .modal-open input,
+  .modal-open select,
+  .modal-open textarea,
+  /* Target ad overlay buttons specifically */
+  .modal-open iframe button,
+  .modal-open iframe [role="button"],
+  .modal-open iframe a[class*="skip"],
+  .modal-open iframe button[class*="skip"],
+  .modal-open iframe div[class*="skip"],
+  .modal-open iframe span[class*="skip"] {
+    -webkit-tap-highlight-color: rgba(220, 248, 54, 0.5) !important;
+    touch-action: auto !important; /* Changed to 'auto' for games */
+    -webkit-touch-callout: auto !important;
+    pointer-events: auto !important;
+    min-height: 44px !important; /* iOS minimum touch target */
+    min-width: 44px !important;
+    cursor: pointer !important;
+    z-index: 99999 !important; /* Ensure buttons are on top */
+  }
+  
+  /* CRITICAL: Ensure iframe content can receive touch events */
+  .modal-open iframe {
+    pointer-events: auto !important;
+    touch-action: auto !important;
+    -ms-touch-action: auto !important;
+    z-index: 10 !important;
+  }
+  
+  /* CRITICAL: Ensure modal container doesn't block touch events */
+  .modal-open .game-modal-container {
+    pointer-events: auto !important;
+    touch-action: auto !important;
+  }
+  
+  .modal-open .game-modal-container > div {
+    pointer-events: auto !important;
+    touch-action: auto !important;
+  }
+  
+  /* CRITICAL: Force all elements inside iframe to be touchable - especially buttons */
+  .modal-open iframe * {
+    pointer-events: auto !important;
+    touch-action: auto !important; /* Changed to 'auto' for games */
+  }
+  
+  /* CRITICAL: Ensure ad overlay buttons are clickable on mobile */
+  .modal-open iframe button,
+  .modal-open iframe [onclick],
+  .modal-open iframe [class*="button"],
+  .modal-open iframe [class*="btn"],
+  .modal-open iframe [class*="skip"],
+  .modal-open iframe [id*="skip"],
+  .modal-open iframe div[style*="cursor: pointer"],
+  .modal-open iframe div[style*="cursor:pointer"] {
+    pointer-events: auto !important;
+    touch-action: auto !important;
+    cursor: pointer !important;
+    z-index: 99999 !important;
+    position: relative !important;
+    min-height: 48px !important; /* Larger touch target for mobile */
+    min-width: 48px !important;
+    padding: 12px 16px !important; /* Ensure enough padding */
+  }
+  
+  /* Override any blocking styles that prevent mobile touch */
+  .modal-open * {
+    -webkit-touch-callout: auto !important;
+    -webkit-user-select: auto !important;
+    user-select: auto !important;
+    pointer-events: auto !important;
+    touch-action: auto !important;
+  }
+  
+  /* CRITICAL: Specifically target common ad elements and SKIP buttons */
+  .modal-open div[style*="position: fixed"],
+  .modal-open div[style*="z-index"],
+  .modal-open button,
+  .modal-open [onclick],
+  .modal-open [role="button"],
+  .modal-open a {
+    pointer-events: auto !important;
+    touch-action: auto !important; /* Changed to 'auto' for games */
+    -webkit-tap-highlight-color: rgba(220, 248, 54, 0.5) !important;
+    cursor: pointer !important;
+  }
+  
+  /* CRITICAL: Force override any blocking styles */
+  .modal-open *[style*="pointer-events: none"],
+  .modal-open *[style*="pointer-events:none"] {
+    pointer-events: auto !important;
+  }
+  
+  .modal-open *[style*="touch-action: none"],
+  .modal-open *[style*="touch-action:none"] {
+    touch-action: auto !important; /* Changed to 'auto' for games */
+  }
+  
+  /* CRITICAL: Ensure all clickable elements work on mobile - especially SKIP button */
+  .modal-open button,
+  .modal-open [role="button"],
+  .modal-open a,
+  .modal-open input,
+  .modal-open select,
+  .modal-open textarea,
+  .modal-open div[onclick],
+  .modal-open span[onclick],
+  .modal-open div[style*="cursor: pointer"],
+  .modal-open span[style*="cursor: pointer"],
+  /* Target SKIP button specifically */
+  .modal-open *[class*="skip"],
+  .modal-open *[id*="skip"],
+  .modal-open *[class*="Skip"],
+  .modal-open *[id*="Skip"] {
+    pointer-events: auto !important;
+    touch-action: auto !important; /* Changed to 'auto' for games */
+    -webkit-tap-highlight-color: rgba(220, 248, 54, 0.5) !important;
+    cursor: pointer !important;
+    min-height: 48px !important; /* Larger for mobile */
+    min-width: 48px !important;
+    z-index: 99999 !important; /* Ensure on top */
+    position: relative !important;
+  }
+}
+
+/* Game error overlay styling */
+.game-error-overlay {
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* Retry button animation */
+@keyframes retryPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+.retry-button {
+  animation: retryPulse 2s ease-in-out infinite;
+}
+.nunito-fons {
+  font-family: "Nunito", sans-serif;
+}
+::-webkit-scrollbar {
+  width: 1px;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #433528;
+  border-radius: 5px;
+}
+::-webkit-scrollbar-track{
+  background-color: black; 
+}
+
+::-webkit-scrollbar-track:hover {
+  background-color: #eee;
+}
+
+.game_container {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  place-items: center;
+  gap: 0.25rem;
+  /* margin: 32px 0 32px 0; */
+  /* padding-bottom: 32px; */
+}
+.doc >p> strong{
+  color: #4280bf;
+}
+@media (max-width: 1500px) and (min-width: 1024px) {
+    .media_resp {
+        padding-left: 100px;
+        padding-right: 100px;
+    }
+}
+
+@media (max-width: 1024px) {
+  .game_container {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .game_container {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .game_container {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 500px) {
+  .game_container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 425px) {
+  .game_container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 320px) {
+  .game_container {
+    grid-template-columns: repeat(1, 1fr) !important;
+    gap: 0.25rem;
+  }
+}
+@media (max-width: 768px) {
+    .md\:flex-col {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 450px) {
+    .footer-grid {
+        display: flex
+;
+        flex-direction: column;
+    }
+}
+.footer-grid {
+    display: flex
+;
+    flex-wrap: wrap;
+    align-items: start;
+    justify-content: space-between;
+    gap: 2rem;
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+}
+
+/* Animated poster styles - respects existing theme colors */
+.poster-container {
+  border-radius: 25px;
+  background: radial-gradient(120% 80% at 20% 10%, rgba(66,128,191,0.15) 0%, rgba(2,12,23,0) 60%),
+    radial-gradient(120% 80% at 80% 90%, rgba(17,42,70,0.6) 0%, rgba(2,12,23,0) 65%),
+    #07121c;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.35) inset, 0 8px 24px rgba(0,0,0,0.35);
+}
+
+.poster-grid {
+  mix-blend-mode: screen;
+  opacity: 0.4;
+  animation: posterFloat 14s ease-in-out infinite;
+}
+
+.poster-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  opacity: 0.5;
+  animation: posterNoise 1.8s steps(2) infinite;
+}
+
+.poster-orb {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 9999px;
+  filter: blur(36px);
+  opacity: 0.35;
+}
+
+.poster-orb.orb-1 { background: #1f3a5a; left: -60px; top: -40px; animation: orb1 18s ease-in-out infinite; }
+.poster-orb.orb-2 { background: #2a5e9a; right: -70px; bottom: -30px; animation: orb2 22s ease-in-out infinite; }
+.poster-orb.orb-3 { background: #0e2236; left: 35%; top: 20%; width: 180px; height: 180px; animation: orb3 20s ease-in-out infinite; }
+
+.poster-fade {
+  background: linear-gradient(180deg, rgba(7,18,28,0) 0%, rgba(7,18,28,0.7) 60%, rgba(7,18,28,1) 100%);
+}
+
+.poster-title {
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-shadow: 0 0 12px rgba(220, 248, 54, 0.35);
+}
+
+.poster-spark {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: #dcf836;
+  border-radius: 9999px;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 6px rgba(220,248,54,0.6));
+}
+.poster-spark.spark-1 { left: 15%; top: 25%; animation: sparkFloat 6s ease-in-out infinite; }
+.poster-spark.spark-2 { right: 20%; top: 40%; animation: sparkFloat 7.5s ease-in-out infinite 0.5s; }
+.poster-spark.spark-3 { left: 45%; bottom: 20%; animation: sparkFloat 8.5s ease-in-out infinite 0.8s; }
+
+@keyframes sparkFloat {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+  50% { transform: translateY(-12px) translateX(6px); opacity: 1; }
+}
+
+/* Floating ambient icons */
+.poster-float { position: absolute; opacity: 0.8; }
+.poster-float.float-1 { left: 12%; top: 55%; animation: floatDrift1 9s ease-in-out infinite; }
+.poster-float.float-2 { right: 18%; top: 22%; animation: floatDrift2 11s ease-in-out infinite; }
+.poster-float.float-3 { left: 48%; bottom: 18%; animation: floatDrift3 10s ease-in-out infinite; }
+
+@keyframes floatDrift1 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  50% { transform: translate(8px, -10px); opacity: 1; }
+}
+@keyframes floatDrift2 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.6; }
+  50% { transform: translate(-10px, 8px); opacity: 1; }
+}
+@keyframes floatDrift3 {
+  0%, 100% { transform: translate(0, 0); opacity: 0.7; }
+  50% { transform: translate(6px, -8px); opacity: 1; }
+}
+
+/* Home animated background */
+.bg-hero-container { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.bg-hero-gradient {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 80% at 15% 15%, rgba(66,128,191,0.18) 0%, rgba(2,12,23,0) 55%),
+    radial-gradient(110% 80% at 85% 85%, rgba(17,42,70,0.7) 0%, rgba(2,12,23,0) 60%),
+    #07121c;
+}
+.bg-hero-grid { position: absolute; inset: 0; opacity: 0.35; mix-blend-mode: screen; animation: posterFloat 18s ease-in-out infinite; }
+.bg-hero-noise { position: absolute; inset: 0; opacity: 0.45; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E"); animation: posterNoise 2s steps(2) infinite; }
+.bg-hero-orb { position: absolute; border-radius: 9999px; filter: blur(40px); opacity: 0.35; }
+.bg-hero-orb.orb-a { width: 420px; height: 420px; left: -80px; top: -60px; background: #1f3a5a; animation: orb1 22s ease-in-out infinite; }
+.bg-hero-orb.orb-b { width: 520px; height: 520px; right: -120px; bottom: -80px; background: #2a5e9a; animation: orb2 26s ease-in-out infinite; }
+.bg-hero-orb.orb-c { width: 260px; height: 260px; left: 40%; top: 25%; background: #0e2236; animation: orb3 24s ease-in-out infinite; }
+.bg-hero-orb.orb-d { width: 200px; height: 200px; left: 20%; bottom: 12%; background: #14334f; animation: orb1 28s ease-in-out infinite; opacity: 0.28; }
+
+.bg-hero-beam { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.2; }
+.bg-hero-beam.beam-1 { background: radial-gradient(50% 20% at 30% -10%, rgba(124,179,255,0.25) 0%, rgba(124,179,255,0) 60%); animation: beamSweep1 12s ease-in-out infinite; }
+.bg-hero-beam.beam-2 { background: radial-gradient(50% 20% at 70% -10%, rgba(220,248,54,0.18) 0%, rgba(220,248,54,0) 60%); animation: beamSweep2 14s ease-in-out infinite; }
+
+.bg-hero-illustration { position: absolute; opacity: 0.16; filter: blur(2px) drop-shadow(0 0 14px rgba(66,128,191,0.25)); }
+.bg-hero-illustration.ill-left { left: 4%; bottom: 6%; width: 340px; height: 220px; background: linear-gradient(90deg, rgba(66,128,191,0.22), rgba(220,248,54,0.15)); border-radius: 24px; transform: skewX(-8deg); animation: heroFloatLeft 14s ease-in-out infinite; }
+.bg-hero-illustration.ill-right { right: 6%; top: 12%; width: 380px; height: 240px; background: linear-gradient(90deg, rgba(17,42,70,0.5), rgba(66,128,191,0.18)); border-radius: 28px; transform: skewX(6deg); animation: heroFloatRight 16s ease-in-out infinite; }
+
+.bg-float { position: absolute; opacity: 0.85; }
+.bg-float.f1 { left: 12%; top: 22%; animation: floatDrift1 10s ease-in-out infinite; }
+.bg-float.f2 { right: 14%; top: 34%; animation: floatDrift2 12s ease-in-out infinite; }
+.bg-float.f3 { left: 46%; bottom: 18%; animation: floatDrift3 11s ease-in-out infinite; }
+.bg-float.f4 { left: 20%; bottom: 10%; animation: floatDrift2 13s ease-in-out infinite; }
+.bg-float.f5 { right: 28%; bottom: 26%; animation: floatDrift1 12.5s ease-in-out infinite; }
+.bg-float.f6 { left: 30%; top: 12%; animation: floatDrift3 14s ease-in-out infinite; }
+.bg-float.depth-1 { transform: translateZ(0); }
+.bg-float.depth-2 { transform: translateZ(-1px) scale(1.02); opacity: 0.8; }
+.bg-float.depth-3 { transform: translateZ(-2px) scale(1.04); opacity: 0.75; }
+
+.bg-hero-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 50%, rgba(0,0,0,0) 0%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.35) 100%); }
+.bg-hero-scanline { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.02) 1px, transparent 1px, transparent 3px); opacity: 0.12; mix-blend-mode: overlay; }
+
+@keyframes heroFloatLeft { 0%, 100% { transform: translateY(0) skewX(-8deg); } 50% { transform: translateY(-8px) skewX(-8deg); } }
+@keyframes heroFloatRight { 0%, 100% { transform: translateY(0) skewX(6deg); } 50% { transform: translateY(10px) skewX(6deg); } }
+@keyframes beamSweep1 { 0%, 100% { transform: translateX(0); opacity: 0.18; } 50% { transform: translateX(4%); opacity: 0.28; } }
+@keyframes beamSweep2 { 0%, 100% { transform: translateX(0); opacity: 0.14; } 50% { transform: translateX(-4%); opacity: 0.22; } }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .poster-grid, .poster-noise, .poster-orb, .poster-spark, .poster-float,
+  .bg-hero-grid, .bg-hero-noise, .bg-hero-orb, .bg-float, .bg-hero-beam,
+  .bg-hero-illustration { animation: none !important; }
+}
+
+@keyframes posterFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2%); }
+}
+
+@keyframes posterNoise {
+  0% { transform: translate(0,0); }
+  100% { transform: translate(-50%, -50%); }
+}
+
+/* Animated underline used on Related games heading (server-safe) */
+.underline-shine {
+  background-size: 200% 100% !important;
+  animation: underlineShine 3s linear infinite;
+}
+@keyframes underlineShine {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 0%; }
+  100% { background-position: 0% 0%; }
+}
+
+/* Homepage animated headings */
+.heading-glow {
+  background: linear-gradient(90deg, #DCF836, #ffffff, #DCF836);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% 100%;
+  animation: headingShimmer 6s linear infinite;
+  text-shadow: 0 0 12px rgba(220,248,54,0.25);
+}
+.heading-sub {
+  background: linear-gradient(90deg, rgba(220,248,54,0.95), rgba(255,255,255,0.9), rgba(220,248,54,0.95));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  background-size: 200% 100%;
+  animation: headingShimmer 8s linear infinite;
+}
+@keyframes headingShimmer {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 0%; }
+  100% { background-position: 0% 0%; }
+}
+
+/* Decorative animated lines and badges */
+.line-glow {
+  height: 2px;
+  width: 120px;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #DCF836, rgba(220,248,54,0.2));
+  background-size: 200% 100%;
+  animation: underlineShine 3s linear infinite;
+}
+
+.badge-glow {
+  border-color: rgba(220,248,54,0.35) !important;
+  box-shadow: 0 0 0 0 rgba(220,248,54,0.15);
+  transition: transform .25s ease, box-shadow .35s ease, border-color .25s ease;
+}
+.badge-glow:hover {
+  transform: translateY(-2px);
+  border-color: #DCF836 !important;
+  box-shadow: 0 10px 24px rgba(220,248,54,0.12), 0 0 12px rgba(220,248,54,0.25) inset;
+}
+
+/* Footer animated background and glowing logo */
+.footer-animated { position: relative; overflow: hidden; }
+.footer-animated::before,
+.footer-animated::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.footer-animated::before {
+  background:
+    radial-gradient(120% 80% at 15% 20%, rgba(66,128,191,0.18) 0%, rgba(2,12,23,0) 60%),
+    radial-gradient(120% 80% at 85% 80%, rgba(220,248,54,0.12) 0%, rgba(2,12,23,0) 65%);
+  opacity: 0.9;
+}
+.footer-animated::after {
+  background: repeating-linear-gradient(90deg, rgba(220,248,54,0.04), rgba(220,248,54,0.04) 2px, transparent 2px, transparent 6px);
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+  animation: footerScan 12s linear infinite;
+}
+@keyframes footerScan { 0% { transform: translateX(-10%); } 50% { transform: translateX(10%); } 100% { transform: translateX(-10%); } }
+
+.footer-orb { position: absolute; border-radius: 9999px; filter: blur(36px); opacity: 0.28; pointer-events: none; z-index: 0; }
+.footer-orb.fo1 { width: 320px; height: 320px; left: -80px; bottom: -40px; background: #1f3a5a; animation: orb1 22s ease-in-out infinite; }
+.footer-orb.fo2 { width: 380px; height: 380px; right: -90px; top: -60px; background: #2a5e9a; animation: orb2 26s ease-in-out infinite; }
+.footer-orb.fo3 { width: 220px; height: 220px; left: 30%; top: 10%; background: #0e2236; animation: orb3 24s ease-in-out infinite; opacity: 0.22; }
+
+.logo-glow { filter: drop-shadow(0 0 8px rgba(220,248,54,0.55)); animation: logoPulse 2.8s ease-in-out infinite; }
+@keyframes logoPulse { 0%,100% { filter: drop-shadow(0 0 6px rgba(220,248,54,0.45)); transform: scale(1); } 50% { filter: drop-shadow(0 0 16px rgba(220,248,54,0.85)); transform: scale(1.02); } }
+
+/* Extra footer beams */
+.footer-beam { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; opacity: 0.25; background: radial-gradient(40% 20% at 0% 50%, rgba(124,179,255,0.25), rgba(124,179,255,0) 60%), radial-gradient(40% 20% at 100% 50%, rgba(220,248,54,0.25), rgba(220,248,54,0) 60%); animation: footerBeam 10s ease-in-out infinite; }
+@keyframes footerBeam { 0%,100% { transform: translateX(0); opacity: .22; } 50% { transform: translateX(2%); opacity: .32; } }
+
+/* Orbiting logo sparks */
+.logo-spark-wrap { position: relative; display: inline-block; }
+.logo-spark { position: absolute; width: 6px; height: 6px; border-radius: 9999px; background: #DCF836; filter: drop-shadow(0 0 6px rgba(220,248,54,0.7)); opacity: 0.9; }
+.logo-spark.s1 { left: -10px; top: 10px; animation: sparkOrbit1 6s linear infinite, sparkBlink 1.8s ease-in-out infinite; }
+.logo-spark.s2 { right: -12px; top: -4px; animation: sparkOrbit2 7s linear infinite, sparkBlink 2.2s ease-in-out infinite .3s; }
+.logo-spark.s3 { right: -8px; bottom: -6px; animation: sparkOrbit3 6.6s linear infinite, sparkBlink 2s ease-in-out infinite .6s; }
+@keyframes sparkBlink { 0%,100% { opacity: .6; transform: scale(1); } 50% { opacity: 1; transform: scale(1.25); } }
+@keyframes sparkOrbit1 { 0% { transform: rotate(0deg) translateX(10px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(10px) rotate(-360deg); } }
+@keyframes sparkOrbit2 { 0% { transform: rotate(0deg) translateX(14px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(14px) rotate(-360deg); } }
+@keyframes sparkOrbit3 { 0% { transform: rotate(0deg) translateX(12px) rotate(0deg); } 100% { transform: rotate(360deg) translateX(12px) rotate(-360deg); } }
+
+@keyframes orb1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6%, 8%) scale(1.05); }
+}
+
+@keyframes orb2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-8%, -6%) scale(1.08); }
+}
+
+@keyframes orb3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(3%, -4%) scale(1.04); }
+}
+
+/* Hanging game icons */
+.poster-hang { position: absolute; inset: 0; pointer-events: none; }
+.hang-item { position: absolute; top: -8px; transform-origin: top center; }
+.hang-item .hang-line { width: 2px; height: 60px; margin: 0 auto; background: rgba(125,179,255,0.5); box-shadow: 0 0 6px rgba(66,128,191,0.5); }
+.hang-item svg { display: block; margin: 0 auto; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.3)); }
+
+.hang-item.left-1 { left: 12%; animation: sway1 5.5s ease-in-out infinite; }
+.hang-item.mid-1 { left: 45%; animation: sway2 6.2s ease-in-out infinite; }
+.hang-item.right-1 { left: 68%; animation: sway1 5.8s ease-in-out infinite; }
+.hang-item.far-right { left: 82%; animation: sway3 6.6s ease-in-out infinite; }
+.hang-item.left-2 { left: 8%; animation: sway2 6.8s ease-in-out infinite 0.3s; }
+.hang-item.mid-2 { left: 55%; animation: sway3 7.2s ease-in-out infinite 0.6s; }
+.hang-item.right-2 { left: 75%; animation: sway2 6.4s ease-in-out infinite 0.9s; }
+.hang-item.far-left { left: 25%; animation: sway1 7s ease-in-out infinite 0.2s; }
+
+@keyframes sway1 {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes sway2 {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-3deg); }
+}
+@keyframes sway3 {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(2.5deg); }
+}
